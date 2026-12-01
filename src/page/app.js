@@ -1187,6 +1187,16 @@ window.VWReport = function (DATA) {
       for (var c = 0; c < Q.n; c++) if (bits[c] === "1") x.fillRect(qx + c * cell, qy + r * cell, cell, cell);
     });
     x.fillStyle = "#2a1f12"; x.font = "800 30px " + F; x.fillText(K.scan, cx, qy + size - 96, room);
+    // a hand-drawn arrow, in stamp ink, from "scan" over to the code
+    var ax = cx + Math.min(room, x.measureText(K.scan).width) + 22, ay = qy + size - 80, bx = qx - pad - 16, by = qy + size / 2;
+    if (bx - ax > 70) {
+      var mx = (ax + bx) / 2, my = Math.min(ay, by) - 60;
+      x.save(); x.strokeStyle = "rgba(185,28,28,0.85)"; x.lineWidth = 6; x.lineCap = x.lineJoin = "round";
+      x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo(mx, my, bx, by); x.stroke();
+      var ang = Math.atan2(by - my, bx - mx), hl = 22; // the head follows the curve's last direction
+      x.beginPath(); x.moveTo(bx - hl * Math.cos(ang - 0.45), by - hl * Math.sin(ang - 0.45)); x.lineTo(bx, by);
+      x.lineTo(bx - hl * Math.cos(ang + 0.45), by - hl * Math.sin(ang + 0.45)); x.stroke(); x.restore();
+    }
     x.fillStyle = "#7a6a52"; x.font = "600 24px " + F;
     x.fillText(window.VW_BASE.replace(/^https:\/\//, "").replace(/\/$/, ""), cx, qy + size - 54, room);
   }
