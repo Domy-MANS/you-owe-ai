@@ -1099,7 +1099,7 @@ window.VWReport = function (DATA) {
     x.font = "900 40px " + F; x.fillStyle = "#111"; x.fillText(K.company, cx, y); headEnd = x.measureText(K.company).width; y += 52;
     x.font = "500 22px " + M; x.fillStyle = "#777"; x.fillText(K.companySub + " · " + D.year, cx, y); headEnd = cx + Math.max(headEnd, x.measureText(K.companySub + " · " + D.year).width); y += 44;
     x.font = "900 60px " + F; var stampW = x.measureText(K.stamp).width + 60; // the PAST DUE stamp, drawn last, top right
-    stickers(x, cardLogos(), headEnd + 28, W - 138 - stampW * 0.48 - 40, headY + 48, F);
+    creditors(x, cardLogos(), headEnd + 24, W - 138 - stampW * 0.48 - 30, headY + 92, F);
     dash();
 
     // who you are: the persona is the headline
@@ -1219,31 +1219,57 @@ window.VWReport = function (DATA) {
     });
     return out;
   }
-  /** Stuck on the card like stickers, a little crooked, overlapping when there isn't room. */
-  function stickers(x, list, left, right, midY, F) {
-    if (!list.length || right - left < 60) return;
-    var n = list.length, s = 78, room = right - left, step = s + 14;
-    if (s + (n - 1) * step > room) step = Math.max(s * 0.6, (room - s) / Math.max(1, n - 1));
-    if (s + (n - 1) * step > room) { s = Math.max(50, room / (1 + (n - 1) * 0.6)); step = s * 0.6; }
-    var tilt = [-0.12, 0.09, -0.05, 0.13], x0 = left + (room - (s + (n - 1) * step)) / 2;
-    list.forEach(function (lg, i) {
-      x.save(); x.translate(x0 + i * step + s / 2, midY); x.rotate(tilt[i]);
-      x.shadowColor = "rgba(60,40,10,0.28)"; x.shadowBlur = 10; x.shadowOffsetY = 3;
-      x.fillStyle = "#fffdf7"; round(x, -s / 2, -s / 2, s, s, s * 0.22); x.fill();
-      x.shadowColor = "transparent"; x.strokeStyle = "rgba(110,80,30,0.25)"; x.lineWidth = 2; x.stroke();
-      if (lg.img && lg.img.complete && lg.img.naturalWidth) { // a round avatar, filling most of the sticker
-        var d = s * 0.84; x.save(); x.beginPath(); x.arc(0, 0, d / 2, 0, Math.PI * 2); x.clip();
-        x.drawImage(lg.img, -d / 2, -d / 2, d, d); x.restore();
-      } else if (lg.path && window.Path2D) {
-        var k = (s * 0.62) / 24; x.translate(-12 * k, -12 * k); x.scale(k, k);
-        x.fillStyle = lg.color; x.fill(new Path2D(lg.path));
-      } else {
-        x.fillStyle = "#2a1f12"; x.font = "900 " + Math.round(s * 0.5) + "px " + F; x.textAlign = "center"; x.textBaseline = "middle";
-        x.fillText(lg.initial || "AI", 0, 2);
-      }
+  /** The creditors: each AI you used, its logo for a head, in a suit, hand out for the money. The biggest one stands in front. */
+  function creditors(x, list, left, right, feetY, F) {
+    if (!list.length || right - left < 70) return;
+    var n = list.length, W1 = 90, STEP = 66, H1 = 120; // one figure at scale 1: 90 wide (with the arm), 120 tall
+    var u = Math.min(1, (right - left) / (W1 + (n - 1) * STEP));
+    if (u < 0.55) return;
+    var width = (W1 + (n - 1) * STEP) * u, x0 = left + (right - left - width) / 2 + 58 * u, headY = feetY - 94 * u;
+    for (var i = n - 1; i >= 0; i--) creditor(x, list[i], x0 + i * STEP * u, headY, u, i === 0, F);
+    // the one in front says it
+    var say = lang === "zh" ? "还钱！" : "Pay up!";
+    x.font = "900 " + Math.round(24 * u + 2) + "px " + F;
+    var bw = x.measureText(say).width + 26, bh = 40 * u + 4, bx = x0 - 30 * u - bw, by = Math.max(6, headY - 26 * u - bh - 4);
+    // outline everything first, then fill over it: the tail joins the bubble with no line across
+    var tail = function () { x.beginPath(); x.moveTo(bx + bw - 16, by + bh - 4); x.lineTo(x0 - 18 * u, headY - 18 * u); x.lineTo(bx + bw - 36, by + bh - 4); x.closePath(); };
+    x.save(); x.fillStyle = "#fffdf7"; x.strokeStyle = "rgba(42,31,18,0.85)"; x.lineWidth = 5; x.lineJoin = "round";
+    round(x, bx, by, bw, bh, bh / 2); x.stroke(); tail(); x.stroke();
+    round(x, bx, by, bw, bh, bh / 2); x.fill(); tail(); x.fill();
+    x.fillStyle = "#b91c1c"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(say, bx + bw / 2, by + bh / 2 + 1);
+    x.restore(); x.textAlign = "left"; x.textBaseline = "top";
+  }
+  function creditor(x, lg, hx, hy, u, front, F) {
+    x.save(); x.translate(hx, hy); x.scale(u, u);
+    x.lineJoin = x.lineCap = "round";
+    // the arm, reaching out (the one in front holds out the bill)
+    x.strokeStyle = "#23232b"; x.lineWidth = 13; x.beginPath(); x.moveTo(-22, 42); x.lineTo(-44, 54); x.stroke();
+    if (front) {
+      x.save(); x.translate(-56, 50); x.rotate(-0.25);
+      x.fillStyle = "#fffdf7"; x.strokeStyle = "rgba(42,31,18,0.6)"; x.lineWidth = 1.5; x.fillRect(-11, -14, 22, 28); x.strokeRect(-11, -14, 22, 28);
+      x.fillStyle = "#b91c1c"; x.font = "900 15px " + F; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(lang === "zh" ? "¥" : "$", 0, -3);
+      x.fillStyle = "rgba(42,31,18,0.45)"; x.fillRect(-7, 7, 14, 2);
       x.restore();
-    });
-    x.textAlign = "left"; x.textBaseline = "top";
+    }
+    x.fillStyle = "#fffdf7"; x.strokeStyle = "rgba(42,31,18,0.7)"; x.lineWidth = 2; x.beginPath(); x.arc(-47, 56, 6.5, 0, 6.3); x.fill(); x.stroke();
+    // the suit, the shirt, the red tie
+    x.fillStyle = "#23232b"; x.beginPath();
+    x.moveTo(-28, 94); x.lineTo(-30, 46); x.quadraticCurveTo(-30, 30, -14, 28); x.lineTo(14, 28); x.quadraticCurveTo(30, 30, 30, 46); x.lineTo(28, 94); x.closePath(); x.fill();
+    x.fillStyle = "#fffdf7"; x.beginPath(); x.moveTo(-10, 28); x.lineTo(10, 28); x.lineTo(0, 56); x.closePath(); x.fill();
+    x.strokeStyle = "#3d3d4a"; x.lineWidth = 2.5; x.beginPath(); x.moveTo(-12, 28); x.lineTo(-3, 62); x.moveTo(12, 28); x.lineTo(3, 62); x.stroke();
+    x.fillStyle = "#b91c1c"; x.beginPath(); x.moveTo(-3.5, 30); x.lineTo(3.5, 30); x.lineTo(5, 48); x.lineTo(0, 56); x.lineTo(-5, 48); x.closePath(); x.fill();
+    // the head: the logo
+    x.shadowColor = "rgba(60,40,10,0.25)"; x.shadowBlur = 6; x.shadowOffsetY = 2;
+    x.fillStyle = "#fffdf7"; x.beginPath(); x.arc(0, 0, 27, 0, 6.3); x.fill();
+    x.shadowColor = "transparent"; x.strokeStyle = "rgba(42,31,18,0.35)"; x.lineWidth = 2; x.stroke();
+    if (lg.img && lg.img.complete && lg.img.naturalWidth) {
+      x.save(); x.beginPath(); x.arc(0, 0, 25, 0, 6.3); x.clip(); x.drawImage(lg.img, -25, -25, 50, 50); x.restore();
+    } else if (lg.path && window.Path2D) {
+      x.save(); var k = 34 / 24; x.translate(-17, -17); x.scale(k, k); x.fillStyle = lg.color; x.fill(new Path2D(lg.path)); x.restore();
+    } else {
+      x.fillStyle = "#2a1f12"; x.font = "900 28px " + F; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(lg.initial || "AI", 0, 2);
+    }
+    x.restore();
   }
   /** Yellowed paper, grain, a fold, a coffee ring and some blood. Seeded, so every card looks the same. */
   function agePaper(x, px, py, pw, ph) {
