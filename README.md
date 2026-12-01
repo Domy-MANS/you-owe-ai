@@ -9,6 +9,10 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
+<p align="center">
+  <a href="https://domy-mans.github.io/you-owe-ai/"><img src="docs/img/button-en.svg" height="60" alt="Get your invoice" /></a>
+</p>
+
 A year of Claude Code, Codex, ChatGPT and Claude.ai, itemized and billed back to you. Every time you told the AI it was wrong is an emotional damages charge, every repeated catchphrase is noise pollution, every prompt after 10pm is night-shift pay, and every "thanks" is a discount.
 
 Then the AI takes you to court: your own numbers as evidence, your excuse overruled, and a ruling on whether you pay. The bill comes with a client review, your client file and an IOU you can share. The live debt clock below adds up what all of humanity owes AI. It runs in your browser, and your chats never leave it.
@@ -20,8 +24,6 @@ Then the AI takes you to court: your own numbers as evidence, your excuse overru
 <p align="center">
   <a href="https://domy-mans.github.io/you-owe-ai/"><img src="docs/img/hero-en.png" width="760" alt="The cover of the invoice, the noise pollution charge for your catchphrases, and your client file" /></a>
 </p>
-
-▶ [Get your invoice](https://domy-mans.github.io/you-owe-ai/)
 
 ⭐ If your bill made you laugh, star the repo. That is how the next defendant finds it.
 

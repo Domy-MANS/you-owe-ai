@@ -9,6 +9,10 @@
 
 [English](README.md) | **简体中文**
 
+<p align="center">
+  <a href="https://domy-mans.github.io/you-owe-ai/?lang=zh"><img src="docs/img/button-zh.svg" height="60" alt="看看你欠 AI 多少钱" /></a>
+</p>
+
 把你这一年用 Claude Code、Codex、ChatGPT 和 Claude 网页版的记录，算成一笔笔收费寄回给你：你每否定 AI 一次，算一笔精神损失费；口头禅每复读一次，算噪音污染费；晚上 10 点后的每条指令，算夜班补贴；每说一句谢谢，还能抵扣一点。
 
 然后 AI 把你告上法庭：拿你自己的数据当证据，听你狡辩，再判你还，还是不还。账单最后附上 AI 员工对你的评价、你的客户档案，以及一张可以分享的欠条。下面的「AI 债务钟」实时统计全人类一共欠 AI 多少钱。全部在你的浏览器里运行，聊天记录不会离开你的电脑。
@@ -20,8 +24,6 @@
 <p align="center">
   <a href="https://domy-mans.github.io/you-owe-ai/?lang=zh"><img src="docs/img/hero-zh.png" width="760" alt="账单封面、口头禅的噪音污染费，以及你的客户档案" /></a>
 </p>
-
-▶ [看看你欠 AI 多少钱](https://domy-mans.github.io/you-owe-ai/?lang=zh)
 
 ⭐ 如果账单把你逗笑了，点个 Star。下一位被告就是这么找到这里的。
 
