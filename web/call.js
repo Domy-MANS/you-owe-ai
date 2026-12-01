@@ -30,11 +30,11 @@
       claSteps: [
         "打开 Claude 的<b>设置 → 隐私（Privacy）</b>：<a href=\"https://claude.ai/settings/data-privacy-controls\" target=\"_blank\" rel=\"noopener noreferrer\">直接打开 ↗</a>",
         "点<b>导出数据（Export data）</b>",
-        "等邮件，打开里面的链接。会列出好几个文件，<b>只下载 conversations-000.zip</b>",
+        "等邮件，打开里面的链接。会列出好几个文件，<b>只下载 conversations 开头的 zip</b>（一般是 conversations-000.zip，有 -001、-002 就一起下）",
         "把它放到下面。<b>不用解压</b>",
       ],
       homeLater: "等邮件的时候，可以先", homeTestify: "🧑‍⚖️ 让 AI 出庭作证（30 秒）",
-      drop: "把导出的 zip 拖到这里，或者点这里选择", reading: "正在对账…",
+      drop: "把导出的 zip 拖到这里（可以直接从浏览器的下载列表拖），或者点这里选择", reading: "正在对账…",
       got: function (n, k) { return "✓ 读到 " + n + " 段 " + (k === "chatgpt" ? "ChatGPT " : k === "claudeai" ? "Claude 网页版" : "ChatGPT 和 Claude 网页版") + "对话（重复的只算一次）。还有别的导出文件，可以继续拖进来"; },
       skipped: function (n) { return "有 " + n + " 个文件不是聊天记录，已跳过"; },
       recalc: "重新算账", later: "邮件还没到？先挂了，拿到 zip 后点首页的「导入网页聊天」也行。",
@@ -73,11 +73,11 @@
       claSteps: [
         "Open Claude's <b>Settings → Privacy</b>: <a href=\"https://claude.ai/settings/data-privacy-controls\" target=\"_blank\" rel=\"noopener noreferrer\">open it ↗</a>",
         "Click <b>Export data</b>",
-        "Wait for the email and open its link. It lists several files: <b>only download conversations-000.zip</b>",
+        "Wait for the email and open its link. It lists several files: <b>only download the zips that start with conversations</b> (usually just conversations-000.zip; if there's a -001 or -002, get those too)",
         "Drop it below. <b>No need to unzip</b>",
       ],
       homeLater: "While you wait for the email, you can", homeTestify: "🧑‍⚖️ make AI testify (30 sec)",
-      drop: "Drop the export zip here, or click to choose it", reading: "Auditing…",
+      drop: "Drop the export zip here (straight from your browser's downloads list works), or click to choose it", reading: "Auditing…",
       got: function (n, k) { return "✓ Found " + n + " " + (k === "chatgpt" ? "ChatGPT" : k === "claudeai" ? "Claude.ai" : "ChatGPT and Claude.ai") + " conversations (repeats count once). More exports? Drop them in too"; },
       skipped: function (n) { return n + (n === 1 ? " file wasn't" : " files weren't") + " a chat export, skipped"; },
       recalc: "Recalculate my bill", later: "Email not here yet? Hang up for now and use \"Import web chats\" on the home page later.",
@@ -243,6 +243,15 @@
     }
     input.onchange = function () { take(input.files); input.value = ""; };
     var drop = ov.querySelector(".call-drop");
+    // where the picker can start in Downloads (Chrome, Edge), it does: the export was just downloaded there
+    if (window.showOpenFilePicker) drop.onclick = async function (e) {
+      e.preventDefault();
+      try {
+        var handles = await window.showOpenFilePicker({ id: "yoa-export", startIn: "downloads", multiple: true,
+          types: [{ description: "ChatGPT / Claude export", accept: { "application/zip": [".zip"], "application/json": [".json"] } }] });
+        take(await Promise.all(handles.map(function (h) { return h.getFile(); })));
+      } catch (err) { if (err.name !== "AbortError") input.click(); }
+    };
     drop.ondragover = function (e) { e.preventDefault(); drop.classList.add("over"); };
     drop.ondragleave = function () { drop.classList.remove("over"); };
     drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files); };

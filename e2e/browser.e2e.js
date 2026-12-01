@@ -137,7 +137,7 @@ test("the call follows the language switch: ringing, mid-call, badge, home page"
   assert.match(await text(pg, ".call-ov .call-name"), /导入聊天记录/);
   assert.match(await text(pg, ".call-ov .call-steps"), /数据控制.*导出数据.*等邮件.*不用解压/, "steps for ChatGPT shown right away");
   await pg.click('.call-opt[data-k="cla"]');
-  assert.match(await text(pg, ".call-ov .call-steps"), /只下载 conversations-000\.zip/);
+  assert.match(await text(pg, ".call-ov .call-steps"), /只下载 conversations 开头的 zip/);
   assert.match(await text(pg, ".call-ov .call-later"), /让 AI 出庭作证/);
   await pg.click(".call-ov .end");
   await pg.click("#demo"); await sleep(600);
