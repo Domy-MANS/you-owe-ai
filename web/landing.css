@@ -60,6 +60,7 @@ code { font: 600 13px var(--mono); background: rgba(110,80,30,0.12); padding: 2p
 .call-drop { display: block; border: 2px dashed rgba(255,255,255,0.35); border-radius: 16px; padding: 22px 14px; text-align: center; font-size: 15px; cursor: pointer; }
 .call-drop.over { background: rgba(52,199,89,0.15); border-color: #34c759; }
 .call-drop .btn { margin-top: 12px; background: #34c759; color: #fff; }
+.call-drop .btn.more { margin-left: 10px; background: transparent; color: inherit; border: 1.5px solid currentColor; opacity: 0.8; }
 .call-later { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 10px; line-height: 1.5; }
 .call-btn.end { margin-top: auto; width: 64px; height: 64px; font-size: 26px; flex: none; }
 .call-ov.quiet .call-av, .call-ov.quiet .call-time { display: none; }

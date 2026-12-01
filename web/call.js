@@ -35,9 +35,9 @@
       ],
       homeLater: "等邮件的时候，可以先", homeTestify: "🧑‍⚖️ 让 AI 出庭作证（30 秒）",
       drop: "把导出的 zip 拖到这里（可以直接从浏览器的下载列表拖），或者点这里选择", reading: "正在对账…",
-      got: function (n, k) { return "✓ 读到 " + n + " 段 " + (k === "chatgpt" ? "ChatGPT " : k === "claudeai" ? "Claude 网页版" : "ChatGPT 和 Claude 网页版") + "对话（重复的只算一次）。还有别的导出文件，可以继续拖进来"; },
+      got: function (n, k) { return "✓ 读到 " + n + " 段 " + (k === "chatgpt" ? "ChatGPT " : k === "claudeai" ? "Claude 网页版" : "ChatGPT 和 Claude 网页版") + "对话（重复的只算一次）"; },
       skipped: function (n) { return "有 " + n + " 个文件不是聊天记录，已跳过"; },
-      recalc: "重新算账", later: "邮件还没到？先挂了，拿到 zip 后点首页的「导入网页聊天」也行。",
+      recalc: "重新算账", more: "＋ 继续导入", later: "邮件还没到？先挂了，拿到 zip 后点首页的「导入网页聊天」也行。",
       bad: "这个文件好像不是 ChatGPT 或 Claude 的导出。",
       badCodes: {
         "claude-metadata": "这是 Claude 导出里的账号信息文件。请拖入 conversations-000.zip。",
@@ -78,9 +78,9 @@
       ],
       homeLater: "While you wait for the email, you can", homeTestify: "🧑‍⚖️ make AI testify (30 sec)",
       drop: "Drop the export zip here (straight from your browser's downloads list works), or click to choose it", reading: "Auditing…",
-      got: function (n, k) { return "✓ Found " + n + " " + (k === "chatgpt" ? "ChatGPT" : k === "claudeai" ? "Claude.ai" : "ChatGPT and Claude.ai") + " conversations (repeats count once). More exports? Drop them in too"; },
+      got: function (n, k) { return "✓ Found " + n + " " + (k === "chatgpt" ? "ChatGPT" : k === "claudeai" ? "Claude.ai" : "ChatGPT and Claude.ai") + " conversations (repeats count once)"; },
       skipped: function (n) { return n + (n === 1 ? " file wasn't" : " files weren't") + " a chat export, skipped"; },
-      recalc: "Recalculate my bill", later: "Email not here yet? Hang up for now and use \"Import web chats\" on the home page later.",
+      recalc: "Recalculate my bill", more: "+ Add another export", later: "Email not here yet? Hang up for now and use \"Import web chats\" on the home page later.",
       bad: "That doesn't look like a ChatGPT or Claude export.",
       badCodes: {
         "claude-metadata": "That's the account file from Claude's export. Drop in conversations-000.zip instead.",
@@ -210,7 +210,8 @@
       else {
         var kinds = st.result.map(function (w) { return w.kind; }).filter(function (k, i, a) { return a.indexOf(k) === i; });
         label.innerHTML = L.got(window.VWWebChat.merge(st.result).sessions.length, kinds.length === 1 ? kinds[0] : "both") +
-          (st.skipped ? '<br><small>' + L.skipped(st.skipped) + "</small>" : "") + '<br><button class="btn go-recalc">' + L.recalc + "</button>";
+          (st.skipped ? '<br><small>' + L.skipped(st.skipped) + "</small>" : "") + '<br><button class="btn go-recalc">' + L.recalc + '</button><button class="btn more">' + L.more + "</button>";
+        label.querySelector(".more").onclick = function (e) { e.preventDefault(); choose(); };
         label.querySelector(".go-recalc").onclick = function (e) {
           e.preventDefault(); end();
           var b = document.querySelector(".call-missed"); if (b) b.remove();
@@ -244,14 +245,16 @@
     input.onchange = function () { take(input.files); input.value = ""; };
     var drop = ov.querySelector(".call-drop");
     // where the picker can start in Downloads (Chrome, Edge), it does: the export was just downloaded there
-    if (window.showOpenFilePicker) drop.onclick = async function (e) {
-      e.preventDefault();
+    async function choose() {
+      if (!window.showOpenFilePicker) { input.click(); return; }
       try {
         var handles = await window.showOpenFilePicker({ id: "yoa-export", startIn: "downloads", multiple: true,
           types: [{ description: "ChatGPT / Claude export", accept: { "application/zip": [".zip"], "application/json": [".json"] } }] });
         take(await Promise.all(handles.map(function (h) { return h.getFile(); })));
       } catch (err) { if (err.name !== "AbortError") input.click(); }
-    };
+    }
+    // the buttons inside the box (Recalculate, Add another) do their own thing, not open the picker too
+    if (window.showOpenFilePicker) drop.onclick = function (e) { if (e.target.closest("button")) return; e.preventDefault(); choose(); };
     drop.ondragover = function (e) { e.preventDefault(); drop.classList.add("over"); };
     drop.ondragleave = function () { drop.classList.remove("over"); };
     drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files); };
