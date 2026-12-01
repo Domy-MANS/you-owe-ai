@@ -20,6 +20,7 @@ const CSP = [
 function renderHtml(stats) {
   const css = fs.readFileSync(path.join(PAGE, "style.css"), "utf8");
   const js = fs.readFileSync(path.join(PAGE, "app.js"), "utf8");
+  const logos = fs.readFileSync(path.join(PAGE, "logos.js"), "utf8");
   const format = fs.readFileSync(path.join(__dirname, "core", "format.js"), "utf8");
   // JSON inside <script>: escape "<" so a project name can't close the tag
   const data = JSON.stringify(stats).replace(/</g, "\\u003c");
@@ -39,6 +40,7 @@ function renderHtml(stats) {
 <div class="hint" id="hint"></div>
 <script>var DATA = ${data};</script>
 <script>${format}</script>
+<script>${logos}</script>
 <script>${js}</script>
 </body>
 </html>

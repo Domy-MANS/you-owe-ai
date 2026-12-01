@@ -1095,8 +1095,11 @@ window.VWReport = function (DATA) {
     var cx = px + 56, right = px + pw - 56, y = py + 50;
     var dash = function () { x.strokeStyle = "#bbb"; x.lineWidth = 3; x.setLineDash([12, 10]); x.beginPath(); x.moveTo(cx, y); x.lineTo(right, y); x.stroke(); x.setLineDash([]); y += 26; };
     x.textBaseline = "top"; x.textAlign = "left";
-    x.font = "900 40px " + F; x.fillStyle = "#111"; x.fillText(K.company, cx, y); y += 52;
-    x.font = "500 22px " + M; x.fillStyle = "#777"; x.fillText(K.companySub + " · " + D.year, cx, y); y += 44;
+    var headY = y, headEnd;
+    x.font = "900 40px " + F; x.fillStyle = "#111"; x.fillText(K.company, cx, y); headEnd = x.measureText(K.company).width; y += 52;
+    x.font = "500 22px " + M; x.fillStyle = "#777"; x.fillText(K.companySub + " · " + D.year, cx, y); headEnd = cx + Math.max(headEnd, x.measureText(K.companySub + " · " + D.year).width); y += 44;
+    x.font = "900 60px " + F; var stampW = x.measureText(K.stamp).width + 60; // the PAST DUE stamp, drawn last, top right
+    stickers(x, cardLogos(), headEnd + 28, W - 138 - stampW * 0.48 - 40, headY + 48, F);
     dash();
 
     // who you are: the persona is the headline
@@ -1186,6 +1189,42 @@ window.VWReport = function (DATA) {
     x.fillStyle = "#2a1f12"; x.font = "800 30px " + F; x.fillText(K.scan, cx, qy + size - 96, room);
     x.fillStyle = "#7a6a52"; x.font = "600 24px " + F;
     x.fillText(window.VW_BASE.replace(/^https:\/\//, "").replace(/\/$/, ""), cx, qy + size - 54, room);
+  }
+  /** The AIs you used, as logos: the same logo once (Claude Code and Claude.ai are both Claude), at most four. */
+  var LOGO_OF = { claude: "claude", claudeai: "claude", codex: "openai", chatgpt: "openai", webai: null };
+  var TM_LOGO = { chatgpt: "openai", claude: "claude", gemini: "gemini", deepseek: "deepseek", perplexity: "perplexity", copilot: "copilot", meta: "meta", kimi: "kimi", qwen: "qwen" };
+  function cardLogos() {
+    var seen = {}, out = [], L = window.VW_LOGOS || {};
+    sources().forEach(function (s) {
+      var id = s.k === "webai" ? TM_LOGO[(D.testimony || D.perjury || {}).ai] : LOGO_OF[s.k];
+      var key = id || s.name;
+      if (seen[key] || out.length >= 4) return;
+      seen[key] = 1; out.push(id && L[id] ? { color: L[id][0], path: L[id][1] } : { initial: Array.from(s.name)[0] });
+    });
+    return out;
+  }
+  /** Stuck on the card like stickers, a little crooked, overlapping when there isn't room. */
+  function stickers(x, list, left, right, midY, F) {
+    if (!list.length || right - left < 60) return;
+    var n = list.length, s = 78, room = right - left, step = s + 14;
+    if (s + (n - 1) * step > room) step = Math.max(s * 0.6, (room - s) / Math.max(1, n - 1));
+    if (s + (n - 1) * step > room) { s = Math.max(50, room / (1 + (n - 1) * 0.6)); step = s * 0.6; }
+    var tilt = [-0.12, 0.09, -0.05, 0.13], x0 = left + (room - (s + (n - 1) * step)) / 2;
+    list.forEach(function (lg, i) {
+      x.save(); x.translate(x0 + i * step + s / 2, midY); x.rotate(tilt[i]);
+      x.shadowColor = "rgba(60,40,10,0.28)"; x.shadowBlur = 10; x.shadowOffsetY = 3;
+      x.fillStyle = "#fffdf7"; round(x, -s / 2, -s / 2, s, s, s * 0.22); x.fill();
+      x.shadowColor = "transparent"; x.strokeStyle = "rgba(110,80,30,0.25)"; x.lineWidth = 2; x.stroke();
+      if (lg.path && window.Path2D) {
+        var k = (s * 0.62) / 24; x.translate(-12 * k, -12 * k); x.scale(k, k);
+        x.fillStyle = lg.color; x.fill(new Path2D(lg.path));
+      } else {
+        x.fillStyle = "#2a1f12"; x.font = "900 " + Math.round(s * 0.5) + "px " + F; x.textAlign = "center"; x.textBaseline = "middle";
+        x.fillText(lg.initial || "AI", 0, 2);
+      }
+      x.restore();
+    });
+    x.textAlign = "left"; x.textBaseline = "top";
   }
   /** Yellowed paper, grain, a fold, a coffee ring and some blood. Seeded, so every card looks the same. */
   function agePaper(x, px, py, pw, ph) {
