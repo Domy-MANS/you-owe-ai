@@ -3271,7 +3271,7 @@ window.VWTestify = (function () {
   }
 
   async function pick(kind) {
-    var btn = document.getElementById("pick-" + kind), status = document.getElementById("st-" + kind);
+    var status = document.getElementById("st-" + kind);
     var entries;
     try { if (navigator.clipboard) navigator.clipboard.writeText(pathFor(kind)).catch(function () {}); } catch (e) {}
     var before = [status.innerHTML, status.className];
@@ -3300,10 +3300,25 @@ window.VWTestify = (function () {
       return;
     }
     S[kind] = { files: logs, history: history };
-    status.textContent = t().files(logs.length + (history.length ? 1 : 0));
-    status.className = "st ok";
-    btn.classList.add("done");
-    document.getElementById("go").disabled = false;
+    showLoaded();
+  }
+
+  /** What's been loaded so far, on the home page. Runs again after every re-render (a language switch), so nothing looks lost. */
+  function showLoaded() {
+    var any = false;
+    ["claude", "codex"].forEach(function (kind) {
+      var s = S[kind], status = document.getElementById("st-" + kind), btn = document.getElementById("pick-" + kind);
+      if (!s || !status) return;
+      status.textContent = t().files(s.files.length + (s.history.length ? 1 : 0)); status.className = "st ok";
+      if (btn) btn.classList.add("done");
+      any = true;
+    });
+    if (S.web.length) {
+      var st = document.getElementById("st-web");
+      st.textContent = t().webGot(VWWebChat.merge(S.web).sessions.length); st.className = "st ok";
+      any = true;
+    }
+    if (any) document.getElementById("go").disabled = false;
   }
 
   // ---------- compute + show ----------
@@ -3423,6 +3438,7 @@ window.VWTestify = (function () {
 
   function wire(L) {
     homeClock();
+    showLoaded();
     if (document.getElementById("pick-claude")) {
       document.getElementById("pick-claude").onclick = function () { pick("claude"); };
       document.getElementById("pick-codex").onclick = function () { pick("codex"); };
@@ -3435,8 +3451,7 @@ window.VWTestify = (function () {
     document.getElementById("web").onclick = function () {
       window.VWCall.answer(function (r) {
         S.web = S.web.concat(r);
-        var st = document.getElementById("st-web"); st.textContent = t().webGot(VWWebChat.merge(S.web).sessions.length); st.className = "st ok";
-        document.getElementById("go").disabled = false;
+        showLoaded();
       }, { quiet: true });
     };
     document.getElementById("demo").onclick = function () { show(window.VW_DEMO); };

@@ -154,6 +154,21 @@ test("the call follows the language switch: ringing, mid-call, badge, home page"
   await pg.close();
 });
 
+test("an imported export survives a language switch, in the import screen and on the home page", async () => {
+  const pg = await open(`${PAGE}?lang=zh`);
+  await pg.click("#web"); await sleep(300);
+  await (await pg.$(".call-drop input")).uploadFile(zipPath); await sleep(1200);
+  await pg.click(".call-lang"); await sleep(300);
+  assert.match(await text(pg, ".call-drop span"), /Found 40 ChatGPT conversations/, "still there in the import screen");
+  await pg.click(".go-recalc"); await sleep(400);
+  assert.match(await text(pg, "#st-web"), /Imported 40 web conversations/);
+  await pg.click("#l-lang"); await sleep(300);
+  assert.match(await text(pg, "#st-web"), /已导入 40 段网页对话/, "still there on the home page");
+  assert.equal(await pg.evaluate(() => document.getElementById("go").disabled), false);
+  assert.deepEqual(pg.errors, []);
+  await pg.close();
+});
+
 test("share links: short, same total for the viewer, old links still open", async () => {
   const pg = await open(`${PAGE}?lang=en`);
   await pg.click("#demo"); await sleep(3200);
