@@ -13,7 +13,8 @@
     "test": "node --test test/",
     "build:web": "node scripts/build-web.js",
     "test:e2e": "node --test --test-concurrency=1 e2e/browser.e2e.js",
-    "shots": "node scripts/readme-shots.js"
+    "shots": "node scripts/readme-shots.js",
+    "gif": "node scripts/readme-gif.js"
   },
   "engines": {
     "node": ">=18"
