@@ -160,6 +160,7 @@ test("an imported export survives a language switch, in the import screen and on
   await (await pg.$(".call-drop input")).uploadFile(zipPath); await sleep(1200);
   await pg.click(".call-lang"); await sleep(300);
   assert.match(await text(pg, ".call-drop span"), /Found 40 ChatGPT conversations/, "still there in the import screen");
+  assert.equal(await text(pg, ".call-drop .more"), "+ Add another export");
   await pg.click(".go-recalc"); await sleep(400);
   assert.match(await text(pg, "#st-web"), /Imported 40 web conversations/);
   await pg.click("#l-lang"); await sleep(300);
