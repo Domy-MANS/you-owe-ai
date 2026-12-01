@@ -1202,14 +1202,20 @@ window.VWReport = function (DATA) {
   }
   /** The AIs you used, as logos: the same logo once (Claude Code and Claude.ai are both Claude), at most four. */
   var LOGO_OF = { claude: "claude", claudeai: "claude", codex: "openai", chatgpt: "openai", webai: null };
-  var TM_LOGO = { chatgpt: "openai", claude: "claude", gemini: "gemini", deepseek: "deepseek", perplexity: "perplexity", copilot: "copilot", meta: "meta", kimi: "kimi", qwen: "qwen" };
+  var TM_LOGO = { chatgpt: "openai", claude: "claude", gemini: "gemini", deepseek: "deepseek", perplexity: "perplexity", copilot: "copilot", meta: "meta", kimi: "kimi", qwen: "qwen", doubao: "doubao" };
+  var LOGO_IMG = {}; // logos that are pictures, decoded once ahead of time so the card can draw them right away
+  Object.keys(window.VW_LOGOS || {}).forEach(function (id) {
+    var v = window.VW_LOGOS[id]; if (v[0] !== "img" || typeof Image === "undefined") return;
+    var im = new Image(); im.src = v[1]; LOGO_IMG[id] = im;
+  });
   function cardLogos() {
     var seen = {}, out = [], L = window.VW_LOGOS || {};
     sources().forEach(function (s) {
       var id = s.k === "webai" ? TM_LOGO[(D.testimony || D.perjury || {}).ai] : LOGO_OF[s.k];
       var key = id || s.name;
       if (seen[key] || out.length >= 4) return;
-      seen[key] = 1; out.push(id && L[id] ? { color: L[id][0], path: L[id][1] } : { initial: Array.from(s.name)[0] });
+      seen[key] = 1;
+      out.push(id && LOGO_IMG[id] ? { img: LOGO_IMG[id], initial: Array.from(s.name)[0] } : id && L[id] ? { color: L[id][0], path: L[id][1] } : { initial: Array.from(s.name)[0] });
     });
     return out;
   }
@@ -1225,7 +1231,10 @@ window.VWReport = function (DATA) {
       x.shadowColor = "rgba(60,40,10,0.28)"; x.shadowBlur = 10; x.shadowOffsetY = 3;
       x.fillStyle = "#fffdf7"; round(x, -s / 2, -s / 2, s, s, s * 0.22); x.fill();
       x.shadowColor = "transparent"; x.strokeStyle = "rgba(110,80,30,0.25)"; x.lineWidth = 2; x.stroke();
-      if (lg.path && window.Path2D) {
+      if (lg.img && lg.img.complete && lg.img.naturalWidth) { // a round avatar, filling most of the sticker
+        var d = s * 0.84; x.save(); x.beginPath(); x.arc(0, 0, d / 2, 0, Math.PI * 2); x.clip();
+        x.drawImage(lg.img, -d / 2, -d / 2, d, d); x.restore();
+      } else if (lg.path && window.Path2D) {
         var k = (s * 0.62) / 24; x.translate(-12 * k, -12 * k); x.scale(k, k);
         x.fillStyle = lg.color; x.fill(new Path2D(lg.path));
       } else {
