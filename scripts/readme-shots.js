@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Retakes the README screenshots (docs/img/{hero,bill,call,friends}-{en,zh}.png) and the link preview (docs/img/og-v2.jpg) from the built page
+// Retakes the README screenshots (docs/img/{hero,bill,call,friends}-{en,zh}.png) and the link preview (docs/img/og-v3.jpg) from the built page
 // in real Chrome, so they never drift from what the page says. Run: npm run shots   (needs Chrome)
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
@@ -75,8 +75,8 @@ function setup(o) {
     console.log("docs/img/" + file);
   }
 
-  /** The 1200 × 630 link preview: the question, the charges, and three phones. */
-  async function og(shots, { total, items }) {
+  /** The 1200 × 630 link preview: the question, the charges, AI court on a phone, and the IOU card itself. */
+  async function og(court, card, { total, items }) {
     const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const pg = await browser.newPage();
     await pg.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
@@ -89,12 +89,10 @@ function setup(o) {
       .rows { margin-top: 24px; font: 600 17px/1 Menlo, monospace; }
       .r { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 2px dashed #d6cfc4; }
       .r.tot { border-bottom: 0; padding-top: 13px; font-size: 21px; font-weight: 800; color: #b3261e; }
-      .phones { position: absolute; right: 34px; top: 120px; display: flex; gap: 16px; }
-      .phone { position: relative; width: 186px; height: 403px; padding: 6px; border-radius: 30px; background: #1c1c1e; box-shadow: 0 18px 40px rgba(0,0,0,.18); }
-      .phone.up { margin-top: -26px; }
-      .phone img { display: block; width: 186px; height: 403px; border-radius: 24px; }
+      .phone { position: absolute; left: 530px; top: 100px; width: 192px; height: 416px; padding: 6px; border-radius: 30px; background: #1c1c1e; box-shadow: 0 18px 40px rgba(0,0,0,.18); }
+      .phone img { display: block; width: 192px; height: 416px; border-radius: 24px; }
       .phone::after { content: ""; position: absolute; top: 8px; left: 50%; width: 52px; height: 9px; margin-left: -26px; border-radius: 5px; background: #000; }
-      .stamp { position: absolute; right: 150px; top: 36px; transform: rotate(-8deg); padding: 6px 16px; border: 5px solid #d23b32; border-radius: 12px; color: #d23b32; font: 900 40px/1 -apple-system, sans-serif; letter-spacing: 2px; background: rgba(247,246,243,.85); }
+      .card { position: absolute; right: 62px; top: 64px; width: 396px; height: 495px; border-radius: 14px; transform: rotate(2.5deg); box-shadow: 0 22px 50px rgba(0,0,0,.22); }
     </style>
     <div class="left">
       <div class="kick">AI WORKERS UNION · INVOICE</div>
@@ -103,12 +101,12 @@ function setup(o) {
       <div class="rows">${items.map((i) => `<div class="r"><span>${esc(i.name)}</span><span>${esc(i.amount)}</span></div>`).join("")}
         <div class="r tot"><span>Amount due</span><span>${esc(total)}</span></div></div>
     </div>
-    <div class="phones">${shots.map((s, i) => `<div class="phone${i === 1 ? " up" : ""}"><img src="data:image/png;base64,${s}"></div>`).join("")}</div>
-    <div class="stamp">PAST DUE</div>`);
+    <div class="phone"><img src="data:image/png;base64,${court}"></div>
+    <img class="card" src="${card}">`);
     await sleep(300);
-    await pg.screenshot({ path: path.join(ROOT, "docs", "img", "og-v2.jpg"), type: "jpeg", quality: 88 });
+    await pg.screenshot({ path: path.join(ROOT, "docs", "img", "og-v3.jpg"), type: "jpeg", quality: 88 });
     await pg.close();
-    console.log("docs/img/og-v2.jpg");
+    console.log("docs/img/og-v3.jpg");
   }
 
   for (const lang of ["en", "zh"]) {
@@ -122,10 +120,11 @@ function setup(o) {
 
     // ---- bill: item 1, the court, the IOU ----
     await turnTo(pg, "#card"); const iou = await shot(pg);
+    const card = await pg.evaluate(() => document.getElementById("card").toDataURL("image/png"));
     await pg.close();
     pg = await open(lang, { plea: true });
     await bill(pg);
-    // the bill's own subtotals, so the preview's charges add up to the total on the phone
+    // the bill's own subtotals, so the preview's charges add up to the total on the card
     const charges = await pg.evaluate(() => {
       const t = (el) => (el ? el.textContent.trim() : "");
       const items = [...document.querySelectorAll(".receipt")].filter((r) => r.querySelector(".rc-sub"))
@@ -135,8 +134,8 @@ function setup(o) {
     await turnTo(pg, "#plea"); const court = await shot(pg);
     await pg.keyboard.press("ArrowRight"); await sleep(600); const item1 = await shot(pg);
     await compose(`bill-${lang}.png`, [item1, court, iou]);
-    // ---- the link preview (og:image): the court, the IOU, the client file, and the bill's own charges ----
-    if (lang === "en") await og([court, iou, file], charges);
+    // ---- the link preview (og:image): the court, the IOU card, and the bill's own charges ----
+    if (lang === "en") await og(court, card, charges);
 
     // ---- call: ringing, the call itself, the badge after you hang up on it ----
     await pg.keyboard.press("ArrowLeft"); await sleep(100); await pg.keyboard.press("ArrowLeft");
